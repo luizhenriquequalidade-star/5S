@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditoria 5S - Sistema da Qualidade</title>
+    <style>
+        :root {
+            --azul-escuro: #1a365d;
+            --azul-medio: #2c5282;
+            --azul-claro: #3182ce;
+            --dourado: #d69e2e;
+            --verde: #38a169;
+            --amarelo: #ecc94b;
+            --vermelho: #e53e3e;
+            --cinza-fundo: #f0f2f5;
+            --cinza-card: #ffffff;
+            --texto: #2d3748;
+            --texto-claro: #718096;
+            --borda: #e2e8f0;
+            --sombra: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --sombra-lg: 0 10px 40px rgba(0, 0, 0, 0.12);
+            --raio: 12px;
+            --raio-sm: 8px;
+            --transicao: 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--cinza-fundo);
+            color: var(--texto);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ==================== TELA DE LOGIN ==================== */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 40%, #1a365d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        .login-overlay.escondido {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .login-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 48px 40px 40px;
+            width: 420px;
+            max-width: 95vw;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            animation: loginEntrada 0.5s ease;
+        }
+        @keyframes loginEntrada {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .login-card h1 {
+            font-size: 1.6rem;
+            color: var(--azul-escuro);
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+        .login-card .subtitulo {
+            color: var(--texto-claro);
+            font-size: 0.9rem;
+            margin-bottom: 28px;
+        }
+        .login-card .campo {
+            text-align: left;
+            margin-bottom: 18px;
+        }
+        .login-card label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: var(--texto);
+        }
+        .login-card input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--borda);
+            border-radius: var(--raio-sm);
+            font-size: 1rem;
+            transition: var(--transicao);
+            background: #fafbfc;
+            font-family: inherit;
+        }
+        .login-card input:focus {
+            outline: none;
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.12);
+        }
+        .login-card .btn-login {
+            width: 100%;
+            padding: 13px;
+            background: var(--azul-escuro);
+            color: #fff;
+            border: none;
+            border-radius: var(--raio-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transicao);
+            margin-top: 6px;
+        }
+        .login-card .btn-login:hover {
+            background: #1e4d8c;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(26, 54, 93, 0.35);
+        }
+        .login-erro {
+            color: var(--vermelho);
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: none;
+        }
+        .login-erro.visivel {
+            display: block;
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-6px);
+            }
+            50% {
+                transform: translateX(6px);
+            }
+            75% {
+                transform: translateX(-4px);
+            }
+        }
+
+        /* ==================== APP PRINCIPAL ==================== */
+        .app-container {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .app-container.visivel {
+            display: flex;
+        }
+
+        /* Header */
+        .app-header {
+            background: #fff;
+            border-bottom: 1px solid var(--borda);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 8px rgba(0, 0, 0, 0.04);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .app-header .marca {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .app-header .marca .icone {
+            font-size: 38px;
+        }
+        .app-header .marca h2 {
+            font-size: 1.25rem;
+            color: var(--azul-escuro);
+            font-weight: 700;
+        }
+        .app-header .marca span {
+            font-size: 0.8rem;
+            color: var(--texto-claro);
+            display: block;
+            font-weight: 400;
+        }
+        .header-acoes {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .header-acoes .auditor-info {
+            font-size: 0.85rem;
+            color: var(--texto-claro);
+            margin-right: 8px;
+            font-weight: 500;
+        }
+
+        /* Preview da logo no header */
+        .logo-preview-header {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            object-fit: contain;
+            background: #f7fafc;
+            border: 2px solid var(--borda);
+            padding: 2px;
+            cursor: pointer;
+            transition: var(--transicao);
+            flex-shrink: 0;
+        }
+        .logo-preview-header:hover {
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+        }
+        .logo-preview-header.sem-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #a0aec0;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .btn-logo-upload {
+            padding: 8px 14px;
+            background: #fff;
+            color: var(--azul-escuro);
+            border: 2px dashed var(--borda);
+            border-radius: var(--raio-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: var(--transicao);
+            font-family: inherit;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-logo-upload:hover {
+            border-color: var(--azul-claro);
+            background: #f0f4ff;
+        }
+        .btn-logo-remover {
+            padding: 8px 10px;
+            background: #fff;
+            color: #e53e3e;
+            border: 2px solid #fed7d7;
+            border-radius: var(--raio-sm);
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: var(--transicao);
+            font-family: inherit;
+            display: none;
+        }
+        .btn-logo-remover.visivel {
+            display: inline-flex;
+        }
+        .btn-logo-remover:hover {
+            background: #fff5f5;
+            border-color: #feb2b2;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--raio-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transicao);
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-salvar {
+            background: var(--verde);
+            color: #fff;
+        }
+        .btn-salvar:hover {
+            background: #2f855a;
+        }
+        .btn-imprimir {
+            background: var(--azul-medio);
+            color: #fff;
+        }
+        .btn-imprimir:hover {
+            background: #1e4d8c;
+        }
+        .btn-branco {
+            background: #fff;
+            color: var(--azul-escuro);
+            border: 2px solid var(--azul-escuro);
+        }
+        .btn-branco:hover {
+            background: #f0f4ff;
+        }
+        .btn-novo {
+            background: #fff;
+            color: var(--dourado);
+            border: 2px solid var(--dourado);
+        }
+        .btn-novo:hover {
+            background: #fffdf5;
+        }
+        .btn-sair {
+            background: #fff;
+            color: #a0aec0;
+            border: 2px solid #e2e8f0;
+            font-size: 0.8rem;
+            padding: 8px 14px;
+        }
+        .btn-sair:hover {
+            background: #fff5f5;
+            color: var(--vermelho);
+            border-color: #feb2b2;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: #fff;
+            padding: 14px 22px;
+            border-radius: var(--raio-sm);
+            box-shadow: var(--sombra-lg);
+            font-weight: 600;
+            font-size: 0.9rem;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transform: translateX(120%);
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-left: 4px solid var(--verde);
+        }
+        .toast.visivel {
+            transform: translateX(0);
+        }
+        .toast.erro {
+            border-left-color: var(--vermelho);
+        }
+
+        /* Conteúdo */
+        .main-content {
+            flex: 1;
+            padding: 28px 32px;
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 28px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+        }
+
+        /* Card */
+        .card {
+            background: var(--cinza-card);
+            border-radius: var(--raio);
+            box-shadow: var(--sombra);
+            padding: 24px 28px;
+            border: 1px solid var(--borda);
+        }
+        .card h3 {
+            font-size: 1.1rem;
+            color: var(--azul-escuro);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+        }
+
+        /* Formulário */
+        .form-superior {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .form-superior .campo-grupo {
+            flex: 1;
+            min-width: 180px;
+        }
+        .form-superior label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+            color: var(--texto-claro);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-superior input,
+        .form-superior select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--borda);
+            border-radius: var(--raio-sm);
+            font-size: 0.95rem;
+            transition: var(--transicao);
+            background: #fafbfc;
+            font-family: inherit;
+        }
+        .form-superior input:focus,
+        .form-superior select:focus {
+            outline: none;
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.08);
+            background: #fff;
+        }
+
+        /* Seção 5S */
+        .s-section {
+            margin-bottom: 20px;
+            border: 1px solid var(--borda);
+            border-radius: var(--raio-sm);
+            overflow: hidden;
+            transition: var(--transicao);
+        }
+        .s-section:hover {
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        }
+        .s-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #fff;
+            letter-spacing: 0.3px;
+            user-select: none;
+        }
+        .s-header .s-icon {
+            font-size: 1.4rem;
+        }
+        .s-header .s-numero {
+            background: rgba(255, 255, 255, 0.25);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+        }
+        .s-body {
+            padding: 14px 18px;
+            background: #fafbfc;
+            display: none;
+        }
+        .s-section.aberta .s-body {
+            display: block;
+        }
+        .s-section.aberta .s-header .seta {
+            transform: rotate(180deg);
+        }
+        .s-header .seta {
+            margin-left: auto;
+            transition: transform 0.3s ease;
+            font-size: 0.7rem;
+            opacity: 0.8;
+        }
+
+        .s-seiri .s-header {
+            background: #e53e3e;
+        }
+        .s-seiton .s-header {
+            background: #dd6b20;
+        }
+        .s-seiso .s-header {
+            background: #3182ce;
+        }
+        .s-seiketsu .s-header {
+            background: #38a169;
+        }
+        .s-shitsuke .s-header {
+            background: #6b46c1;
+        }
+
+        .criterio-row {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #edf2f7;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .criterio-row:last-child {
+            border-bottom: none;
+        }
+        .criterio-desc {
+            flex: 1;
+            min-width: 200px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .criterio-desc .num {
+            display: inline-block;
+            background: #edf2f7;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 22px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-right: 6px;
+            color: var(--texto-claro);
+        }
+        .carinhas-group {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .carinha-radio {
+            display: none;
+        }
+        .carinha-label {
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 10px;
+            transition: var(--transicao);
+            border: 3px solid transparent;
+            user-select: none;
+            line-height: 1;
+        }
+        .carinha-label:hover {
+            background: #edf2f7;
+            transform: scale(1.1);
+        }
+        .carinha-radio:checked+.carinha-label {
+            border-color: var(--azul-claro);
+            background: #ebf4ff;
+            transform: scale(1.15);
+            box-shadow: 0 2px 8px rgba(49, 130, 206, 0.2);
+        }
+
+        /* Sidebar */
+        .sidebar .card {
+            position: sticky;
+            top: 20px;
+        }
+        .resumo-pontuacao {
+            text-align: center;
+            padding: 10px 0;
+        }
+        .pontuacao-circular {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #fff;
+            transition: background 0.5s ease;
+        }
+        .pontuacao-circular.alta {
+            background: #38a169;
+        }
+        .pontuacao-circular.media {
+            background: #d69e2e;
+        }
+        .pontuacao-circular.baixa {
+            background: #e53e3e;
+        }
+        .pontuacao-circular.nula {
+            background: #a0aec0;
+        }
+        .resumo-label {
+            font-size: 0.8rem;
+            color: var(--texto-claro);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .resumo-s {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #f7fafc;
+            font-size: 0.85rem;
+        }
+        .resumo-s .nota-s {
+            font-weight: 700;
+        }
+        .historico-lista {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 8px;
+        }
+        .historico-item {
+            padding: 10px 12px;
+            border: 1px solid var(--borda);
+            border-radius: var(--raio-sm);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: var(--transicao);
+            font-size: 0.85rem;
+        }
+        .historico-item:hover {
+            background: #f7fafc;
+            border-color: var(--azul-claro);
+        }
+        .historico-item .hist-data {
+            font-weight: 700;
+            color: var(--azul-escuro);
+        }
+        .btn-excluir-hist {
+            background: none;
+            border: none;
+            color: #e53e3e;
+            cursor: pointer;
+            font-size: 1rem;
+            float: right;
+            margin-left: 8px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: var(--transicao);
+        }
+
+        /* Ranking */
+        .ranking-lista {
+            margin-top: 10px;
+        }
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-bottom: 1px solid #f7fafc;
+            font-size: 0.9rem;
+        }
+        .ranking-pos {
+            font-weight: 800;
+            min-width: 28px;
+            text-align: center;
+        }
+        .ranking-setor {
+            flex: 1;
+            font-weight: 500;
+        }
+        .ranking-nota {
+            font-weight: 700;
+            padding: 2px 8px;
+            background: #edf2f7;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        /* ==================== RELATÓRIO DE IMPRESSÃO ==================== */
+        .relatorio-impressao,
+        .formulario-branco-impressao {
+            display: none;
+        }
+
+        @media print {
+            body {
+                background: #fff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+            .login-overlay,
+            .app-header,
+            .sidebar,
+            .btn,
+            .toast,
+            .form-superior,
+            .s-header .seta,
+            .main-content,
+            .app-container {
+                display: none !important;
+            }
+
+            .imprimindo-relatorio .relatorio-impressao {
+                display: block !important;
+            }
+            .imprimindo-branco .formulario-branco-impressao {
+                display: block !important;
+            }
+
+            .relatorio-impressao,
+            .formulario-branco-impressao {
+                width: 100%;
+                max-width: 190mm;
+                margin: 0 auto;
+                padding: 5mm !important;
+                font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+                color: #1a1a1a;
+                page-break-after: avoid;
+                page-break-inside: avoid;
+                box-sizing: border-box;
+                font-size: 9pt !important;
+            }
+            .formulario-branco-impressao {
+                font-size: 8pt !important;
+            }
+
+            .cabecalho-print {
+                text-align: center;
+                border-bottom: 3px solid #1a365d;
+                padding-bottom: 4mm;
+                margin-bottom: 4mm;
+                position: relative;
+            }
+            .logo-print-container {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 28mm;
+                height: 16mm;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 4px;
+                background: #f7fafc;
+                padding: 2mm;
+                box-sizing: border-box;
+            }
+            .logo-print-container img {
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+            }
+            .logo-print-container .logo-placeholder-print {
+                font-size: 7pt;
+                color: #a0aec0;
+                font-weight: 700;
+                text-align: center;
+                letter-spacing: 0.5px;
+            }
+            .cabecalho-print h1 {
+                font-size: 14pt !important;
+                color: #1a365d;
+                margin: 0 0 2mm 0;
+                letter-spacing: 1pt;
+                font-weight: 800;
+            }
+            .cabecalho-print .subtitulo-print {
+                font-size: 8pt !important;
+                color: #555;
+                letter-spacing: 0.5pt;
+            }
+
+            .info-print {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 3mm;
+                font-size: 7.5pt !important;
+                gap: 2mm;
+                flex-wrap: wrap;
+            }
+            .info-print .info-bloco {
+                flex: 1;
+                min-width: 30mm;
+                background: #f8f9fa;
+                padding: 1.5mm 3mm;
+                border-radius: 2mm;
+                border: 1px solid #e0e0e0;
+            }
+            .info-print strong {
+                display: block;
+                font-size: 6pt !important;
+                text-transform: uppercase;
+                letter-spacing: 0.8pt;
+                color: #666;
+                margin-bottom: 0.5mm;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 3mm;
+                font-size: 7.5pt !important;
+            }
+            table thead th {
+                background: #1a365d !important;
+                color: #fff !important;
+                padding: 2mm 1mm;
+                text-align: center;
+                font-size: 6.5pt !important;
+                letter-spacing: 0.4pt;
+                text-transform: uppercase;
+            }
+            table tbody td {
+                padding: 1.5mm 1mm;
+                border-bottom: 1px solid #e0e0e0;
+                text-align: center;
+                font-size: 8pt !important;
+            }
+            table tbody td:first-child {
+                text-align: left;
+                font-weight: 500;
+                font-size: 7.5pt !important;
+            }
+            .carinha-print {
+                font-size: 14pt;
+            }
+
+            .resumo-print {
+                display: flex;
+                gap: 3mm;
+                margin-bottom: 3mm;
+            }
+            .resumo-print .box-pontuacao {
+                flex: 1;
+                text-align: center;
+                padding: 2mm;
+                border-radius: 2mm;
+                border: 2px solid #e0e0e0;
+            }
+            .box-pontuacao .numero-grande {
+                font-size: 18pt;
+                font-weight: 800;
+                color: #1a365d;
+            }
+            .box-pontuacao .label-peq {
+                font-size: 6pt;
+                text-transform: uppercase;
+                letter-spacing: 0.5pt;
+                color: #777;
+            }
+
+            .barra-s {
+                margin-bottom: 1.5mm;
+                display: flex;
+                align-items: center;
+                gap: 2mm;
+                font-size: 7pt;
+                font-weight: 600;
+            }
+            .barra-s .barra-bg {
+                flex: 1;
+                height: 3.5mm;
+                background: #e0e0e0;
+                border-radius: 2mm;
+                overflow: hidden;
+            }
+            .barra-s .barra-preenchida {
+                height: 100%;
+                border-radius: 2mm;
+            }
+
+            .observacoes-print {
+                border: 1px solid #e0e0e0;
+                padding: 2mm 3mm;
+                border-radius: 2mm;
+                font-size: 8pt;
+                min-height: 15mm;
+                margin-bottom: 3mm;
+            }
+            .observacoes-print strong {
+                font-size: 7pt;
+                text-transform: uppercase;
+                letter-spacing: 0.5pt;
+                color: #555;
+            }
+
+            .assinaturas-print {
+                display: flex;
+                gap: 6mm;
+                margin-top: 6mm;
+            }
+            .assinatura-linha {
+                flex: 1;
+                border-top: 1px solid #333;
+                padding-top: 2mm;
+                text-align: center;
+                font-size: 7pt;
+                color: #555;
+            }
+
+            .rodape-print {
+                text-align: center;
+                font-size: 6.5pt;
+                color: #aaa;
+                margin-top: 3mm;
+                border-top: 1px solid #e0e0e0;
+                padding-top: 2mm;
+            }
+
+            @page {
+                size: A4;
+                margin: 4mm !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-header {
+                padding: 12px 16px;
+            }
+            .btn {
+                padding: 8px 14px;
+                font-size: 0.8rem;
+            }
+            .main-content {
+                padding: 12px;
+                gap: 16px;
+            }
+            .card {
+                padding: 16px;
+            }
+            .carinha-label {
+                font-size: 1.6rem;
+            }
+            .form-superior {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-card">
+            <div class="login-logo">🔍✅</div>
+            <h1>Auditoria 5S</h1>
+            <p class="subtitulo">Sistema da Qualidade · Acesso Restrito</p>
+            <form id="loginForm" autocomplete="off">
+                <div class="campo">
+                    <label for="loginUsuario">👤 Usuário</label>
+                    <input type="text" id="loginUsuario" placeholder="Digite o usuário" required>
+                </div>
+                <div class="campo">
+                    <label for="loginSenha">🔒 Senha</label>
+                    <input type="password" id="loginSenha" placeholder="Digite a senha" required>
+                </div>
+                <button type="submit" class="btn-login">🔐 Entrar no Sistema</button>
+                <p class="login-erro" id="loginErro">⚠️ Usuário ou senha incorretos!</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- APP PRINCIPAL -->
+    <div class="app-container" id="appContainer">
+        <header class="app-header">
+            <div class="marca">
+                <span class="icone">🏭</span>
+                <div>
+                    <h2>Auditoria 5S</h2>
+                    <span>Sistema de Gestão da Qualidade</span>
+                </div>
+            </div>
+            <div class="header-acoes">
+                <span class="auditor-info" id="auditorInfo">👤 Auditor: Qualidade</span>
+
+                <!-- Preview da logo no header -->
+                <img class="logo-preview-header sem-logo" id="logoPreviewHeader" src="" alt="Logo" title="Clique para alterar a logo" onclick="document.getElementById('inputLogoUpload').click()" style="display:none;">
+                <span class="logo-preview-header sem-logo" id="logoPlaceholderHeader" title="Nenhuma logo carregada">LOGO</span>
+
+                <!-- Botão de upload da logo -->
+                <button class="btn-logo-upload" onclick="document.getElementById('inputLogoUpload').click()" title="Carregar a logo da empresa">🖼️ Logo</button>
+                <button class="btn-logo-remover" id="btnLogoRemover" onclick="removerLogo()" title="Remover logo carregada">✕</button>
+                <input type="file" id="inputLogoUpload" accept="image/*" style="display:none;" onchange="uploadLogo(event)">
+
+                <button class="btn btn-novo" onclick="novaAuditoria()">📋 Nova</button>
+                <button class="btn btn-salvar" onclick="salvarAuditoria()">💾 Salvar</button>
+                <button class="btn btn-imprimir" onclick="imprimirRelatorio()">🖨️ Imprimir Preenchido</button>
+                <button class="btn btn-branco" onclick="imprimirFormularioBranco()">📝 Imprimir Checklist em Branco</button>
+                <button class="btn btn-sair" onclick="logout()">🚪 Sair</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="col-form">
+                <div class="card">
+                    <div class="form-superior">
+                        <div class="campo-grupo">
+                            <label>📅 Data</label>
+                            <input type="date" id="dataAuditoria">
+                        </div>
+                        <div class="campo-grupo">
+                            <label>🏢 Setor Auditado</label>
+                            <select id="setorAuditoria" onchange="verificarSetorOutro()">
+                                <option value="">Selecione o setor...</option>
+                                <option value="Produção">Produção</option>
+                                <option value="Expedição">Expedição</option>
+                                <option value="Almoxarifado">Almoxarifado</option>
+                                <option value="Qualidade">Qualidade</option>
+                                <option value="Manutenção">Manutenção</option>
+                                <option value="Administrativo">Administrativo</option>
+                                <option value="Cozinha/Refeitório">Cozinha / Refeitório</option>
+                                <option value="Banheiros/Vestiários">Banheiros / Vestiários</option>
+                                <option value="Pátio Externo">Pátio Externo</option>
+                                <option value="outro">✏️ Outro (digitar)</option>
+                            </select>
+                            <input type="text" id="setorOutro" placeholder="Digite o setor..." style="display:none; margin-top:6px;">
+                        </div>
+                        <div class="campo-grupo">
+                            <label>👤 Nome do Auditor</label>
+                            <input type="text" id="nomeAuditor" value="Auditor da Qualidade">
+                        </div>
+                    </div>
+
+                    <!-- Critérios 5S -->
+                    <div id="criteriosContainer">
+                        <div class="s-section s-seiri aberta" data-s="seiri">
+                            <div class="s-header" onclick="toggleSecao(this)"><span class="s-numero">1</span><span class="s-icon">🗑️</span> SEIRI — Senso de Utilização <span class="seta">▼</span></div>
+                            <div class="s-body">
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">1</span> Materiais/equipamentos desnecessários no local?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c0" id="c0_2" value="2"><label for="c0_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c0" id="c0_1" value="1"><label for="c0_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c0" id="c0_0" value="0"><label for="c0_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">2</span> Itens necessários em quantidade adequada?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c1" id="c1_2" value="2"><label for="c1_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c1" id="c1_1" value="1"><label for="c1_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c1" id="c1_0" value="0"><label for="c1_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">3</span> Itens obsoletos/quebrados foram descartados?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c2" id="c2_2" value="2"><label for="c2_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c2" id="c2_1" value="1"><label for="c2_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c2" id="c2_0" value="0"><label for="c2_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                            </div>
+                        </div>
+                        <div class="s-section s-seiton aberta" data-s="seiton">
+                            <div class="s-header" onclick="toggleSecao(this)"><span class="s-numero">2</span><span class="s-icon">📦</span> SEITON — Senso de Organização <span class="seta">▼</span></div>
+                            <div class="s-body">
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">4</span> Materiais devidamente identificados?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c3" id="c3_2" value="2"><label for="c3_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c3" id="c3_1" value="1"><label for="c3_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c3" id="c3_0" value="0"><label for="c3_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">5</span> Cada item tem local definido e está no lugar?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c4" id="c4_2" value="2"><label for="c4_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c4" id="c4_1" value="1"><label for="c4_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c4" id="c4_0" value="0"><label for="c4_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">6</span> Layout facilita o acesso aos itens necessários?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c5" id="c5_2" value="2"><label for="c5_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c5" id="c5_1" value="1"><label for="c5_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c5" id="c5_0" value="0"><label for="c5_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                            </div>
+                        </div>
+                        <div class="s-section s-seiso aberta" data-s="seiso">
+                            <div class="s-header" onclick="toggleSecao(this)"><span class="s-numero">3</span><span class="s-icon">🧹</span> SEISO — Senso de Limpeza <span class="seta">▼</span></div>
+                            <div class="s-body">
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">7</span> Ambiente limpo e bem conservado?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c6" id="c6_2" value="2"><label for="c6_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c6" id="c6_1" value="1"><label for="c6_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c6" id="c6_0" value="0"><label for="c6_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">8</span> Fontes de sujeira identificadas e controladas?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c7" id="c7_2" value="2"><label for="c7_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c7" id="c7_1" value="1"><label for="c7_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c7" id="c7_0" value="0"><label for="c7_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">9</span> Equipamentos de limpeza disponíveis e em ordem?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c8" id="c8_2" value="2"><label for="c8_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c8" id="c8_1" value="1"><label for="c8_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c8" id="c8_0" value="0"><label for="c8_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                            </div>
+                        </div>
+                        <div class="s-section s-seiketsu aberta" data-s="seiketsu">
+                            <div class="s-header" onclick="toggleSecao(this)"><span class="s-numero">4</span><span class="s-icon">📋</span> SEIKETSU — Senso de Padronização <span class="seta">▼</span></div>
+                            <div class="s-body">
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">10</span> Existem procedimentos visuais de padronização?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c9" id="c9_2" value="2"><label for="c9_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c9" id="c9_1" value="1"><label for="c9_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c9" id="c9_0" value="0"><label for="c9_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">11</span> Padrões estabelecidos estão sendo seguidos?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c10" id="c10_2" value="2"><label for="c10_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c10" id="c10_1" value="1"><label for="c10_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c10" id="c10_0" value="0"><label for="c10_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">12</span> Ambiente saudável e seguro para o trabalho?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c11" id="c11_2" value="2"><label for="c11_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c11" id="c11_1" value="1"><label for="c11_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c11" id="c11_0" value="0"><label for="c11_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                            </div>
+                        </div>
+                        <div class="s-section s-shitsuke aberta" data-s="shitsuke">
+                            <div class="s-header" onclick="toggleSecao(this)"><span class="s-numero">5</span><span class="s-icon">🎯</span> SHITSUKE — Senso de Disciplina <span class="seta">▼</span></div>
+                            <div class="s-body">
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">13</span> Colaboradores seguem os padrões estabelecidos?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c12" id="c12_2" value="2"><label for="c12_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c12" id="c12_1" value="1"><label for="c12_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c12" id="c12_0" value="0"><label for="c12_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">14</span> Auditorias anteriores resultaram em melhorias?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c13" id="c13_2" value="2"><label for="c13_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c13" id="c13_1" value="1"><label for="c13_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c13" id="c13_0" value="0"><label for="c13_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                                <div class="criterio-row"><span class="criterio-desc"><span class="num">15</span> Evidências de autodisciplina e melhoria contínua?</span><div class="carinhas-group"><input type="radio" class="carinha-radio" name="c14" id="c14_2" value="2"><label for="c14_2" class="carinha-label" title="Conforme">😊</label><input type="radio" class="carinha-radio" name="c14" id="c14_1" value="1"><label for="c14_1" class="carinha-label" title="Parcial">😐</label><input type="radio" class="carinha-radio" name="c14" id="c14_0" value="0"><label for="c14_0" class="carinha-label" title="Não conforme">😞</label></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top:16px;">
+                        <label style="font-weight:700;font-size:0.9rem;display:block;margin-bottom:6px;">📝 Observações / Comentários</label>
+                        <textarea id="observacoes" rows="3" style="width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:8px;font-family:inherit;font-size:0.9rem;resize:vertical;background:#fafbfc;" placeholder="Registre aqui observações relevantes..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar">
+                <div class="card" style="margin-bottom:20px;">
+                    <h3>📊 Resumo da Auditoria</h3>
+                    <div class="resumo-pontuacao">
+                        <div class="pontuacao-circular nula" id="pontuacaoCircular">--%</div>
+                        <p class="resumo-label">Pontuação Geral</p>
+                        <p style="font-size:0.8rem;color:#718096;" id="pontuacaoDetalhe">Preencha todos os critérios</p>
+                    </div>
+                    <div id="resumoPorS"></div>
+                </div>
+                <div class="card">
+                    <h3>🏆 Ranking dos Setores</h3>
+                    <div class="ranking-lista" id="rankingContainer">
+                        <p style="color: #a0aec0; font-size: 0.9rem;">Nenhum dado para ranking ainda.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>📁 Histórico de Auditorias</h3>
+                    <div class="historico-lista" id="historicoLista">
+                        <p class="sem-historico" style="color: #a0aec0;">Nenhuma auditoria salva ainda.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RELATÓRIO DE IMPRESSÃO (preenchido) -->
+    <div class="relatorio-impressao" id="relatorioImpressao">
+        <div class="cabecalho-print">
+            <div class="logo-print-container" id="logoPrintContainerRelatorio">
+                <img id="logoPrintImgRelatorio" src="" alt="Logo" style="display:none; max-width:100%; max-height:100%; object-fit: contain;">
+                <span class="logo-placeholder-print" id="logoPrintPlaceholderRelatorio">SUA LOGO</span>
+            </div>
+            <h1>📋 RELATÓRIO DE AUDITORIA 5S</h1>
+            <p class="subtitulo-print">Sistema de Gestão da Qualidade — Avaliação dos 5 Sensos</p>
+        </div>
+        <div class="info-print">
+            <div class="info-bloco"><strong>📅 Data</strong><span id="printData">—</span></div>
+            <div class="info-bloco"><strong>🏢 Setor</strong><span id="printSetor">—</span></div>
+            <div class="info-bloco"><strong>👤 Auditor</strong><span id="printAuditor">—</span></div>
+            <div class="info-bloco"><strong>📊 Pontuação</strong><span id="printPontuacao">—</span></div>
+        </div>
+        <table>
+            <thead><tr><th>Senso</th><th>Critério</th><th>Avaliação</th></tr></thead>
+            <tbody id="printTabelaBody"></tbody>
+        </table>
+        <div class="resumo-print">
+            <div class="box-pontuacao"><div class="label-peq">Pontuação Total</div><div class="numero-grande" id="printNotaTotal">—</div><div class="label-peq">de 30 pontos</div></div>
+            <div class="box-pontuacao"><div class="label-peq">Percentual</div><div class="numero-grande" id="printPercentual">—</div><div class="label-peq">de conformidade</div></div>
+            <div class="box-pontuacao"><div class="label-peq">Classificação</div><div class="numero-grande" id="printClassificacao" style="font-size:14pt;">—</div></div>
+        </div>
+        <div style="font-weight:700;font-size:8pt;margin-bottom:2mm;">📊 Desempenho por Senso:</div>
+        <div id="printBarras"></div>
+        <div class="observacoes-print"><strong>📝 Observações</strong><p id="printObservacoes" style="margin-top:1mm;">—</p></div>
+        <div class="assinaturas-print">
+            <div class="assinatura-linha">Auditor Responsável</div>
+            <div class="assinatura-linha">Responsável do Setor</div>
+            <div class="assinatura-linha">Gerência / Qualidade</div>
+        </div>
+        <div class="rodape-print">Documento gerado pelo Sistema de Auditoria 5S · <span id="printDataRodape"></span></div>
+    </div>
+
+    <!-- FORMULÁRIO EM BRANCO PARA IMPRESSÃO -->
+    <div class="formulario-branco-impressao" id="formularioBrancoImpressao">
+        <div class="cabecalho-print">
+            <div class="logo-print-container" id="logoPrintContainerBranco">
+                <img id="logoPrintImgBranco" src="" alt="Logo" style="display:none; max-width:100%; max-height:100%; object-fit: contain;">
+                <span class="logo-placeholder-print" id="logoPrintPlaceholderBranco">SUA LOGO</span>
+            </div>
+            <h1>📝 CHECKLIST DE AUDITORIA 5S</h1>
+            <p class="subtitulo-print">Formulário para avaliação em campo — Preencher e depois lançar no sistema</p>
+        </div>
+        <div class="info-print">
+            <div class="info-bloco"><strong>📅 Data</strong> ___/___/______</div>
+            <div class="info-bloco"><strong>🏢 Setor</strong> ____________________________</div>
+            <div class="info-bloco"><strong>👤 Auditor</strong> ____________________________</div>
+            <div class="info-bloco"><strong>📊 Pontuação</strong> _____ / 30 pontos</div>
+        </div>
+        <table>
+            <thead><tr><th>Senso</th><th>Critério</th><th>Avaliação (marque uma carinha)</th></tr></thead>
+            <tbody>
+                <tr><td><strong>SEIRI</strong></td><td>1. Materiais/equipamentos desnecessários no local?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SEIRI</strong></td><td>2. Itens necessários em quantidade adequada?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SEIRI</strong></td><td>3. Itens obsoletos/quebrados foram descartados?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SEITON</strong></td><td>4. Materiais devidamente identificados?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SEITON</strong></td><td>5. Cada item tem local definido e está no lugar?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SEITON</strong></td><td>6. Layout facilita o acesso aos itens necessários?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SEISO</strong></td><td>7. Ambiente limpo e bem conservado?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SEISO</strong></td><td>8. Fontes de sujeira identificadas e controladas?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SEISO</strong></td><td>9. Equipamentos de limpeza disponíveis e em ordem?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SEIKETSU</strong></td><td>10. Existem procedimentos visuais de padronização?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SEIKETSU</strong></td><td>11. Padrões estabelecidos estão sendo seguidos?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SEIKETSU</strong></td><td>12. Ambiente saudável e seguro para o trabalho?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SHITSUKE</strong></td><td>13. Colaboradores seguem os padrões estabelecidos?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SHITSUKE</strong></td><td>14. Auditorias anteriores resultaram em melhorias?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+                <tr><td><strong>SHITSUKE</strong></td><td>15. Evidências de autodisciplina e melhoria contínua?</td><td>😊 ☐ &nbsp; 😐 ☐ &nbsp; 😞 ☐</td></tr>
+            </tbody>
+        </table>
+        <div class="observacoes-print" style="min-height:20mm;">
+            <strong>📝 Observações / Comentários</strong>
+            <p style="margin-top:1mm;">_______________________________________________________</p>
+            <p>_______________________________________________________</p>
+            <p>_______________________________________________________</p>
+        </div>
+        <div style="display:flex;gap:3mm;margin-top:4mm;">
+            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;">
+                <strong>SEIRI ( /6)</strong><br>______ pts
+            </div>
+            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;">
+                <strong>SEITON ( /6)</strong><br>______ pts
+            </div>
+            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;">
+                <strong>SEISO ( /6)</strong><br>______ pts
+            </div>
+            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;">
+                <strong>SEIKETSU ( /6)</strong><br>______ pts
+            </div>
+            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;">
+                <strong>SHITSUKE ( /6)</strong><br>______ pts
+            </div>
+        </div>
+        <div class="assinaturas-print">
+            <div class="assinatura-linha">Auditor Responsável</div>
+            <div class="assinatura-linha">Responsável do Setor</div>
+            <div class="assinatura-linha">Gerência / Qualidade</div>
+        </div>
+        <div class="rodape-print">Checklist de Auditoria 5S — Setor da Qualidade</div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const LOGIN_USUARIO = 'qualidade';
+        const LOGIN_SENHA = '2036';
+        const STORAGE_KEY = 'auditorias5s_sistema';
+        const LOGO_STORAGE_KEY = 'auditorias5s_logo';
+        const nomesS = ['SEIRI (Utilização)', 'SEITON (Organização)', 'SEISO (Limpeza)', 'SEIKETSU (Padronização)',
+            'SHITSUKE (Disciplina)'
+        ];
+        const nomesSCurtos = ['SEIRI', 'SEITON', 'SEISO', 'SEIKETSU', 'SHITSUKE'];
+        const coresS = ['#e53e3e', '#dd6b20', '#3182ce', '#38a169', '#6b46c1'];
+        const criteriosPorS = [3, 3, 3, 3, 3];
+        const totalCriterios = 15;
+        const pontuacaoMaxima = 30;
+
+        // ==================== FUNÇÕES DE LOGO ====================
+        function getLogoBase64() {
+            return localStorage.getItem(LOGO_STORAGE_KEY) || null;
+        }
+
+        function salvarLogoBase64(base64) {
+            localStorage.setItem(LOGO_STORAGE_KEY, base64);
+        }
+
+        function removerLogoBase64() {
+            localStorage.removeItem(LOGO_STORAGE_KEY);
+        }
+
+        function atualizarPreviewLogo() {
+            const logoData = getLogoBase64();
+            const imgPreview = document.getElementById('logoPreviewHeader');
+            const placeholderPreview = document.getElementById('logoPlaceholderHeader');
+            const btnRemover = document.getElementById('btnLogoRemover');
+
+            if (logoData) {
+                imgPreview.src = logoData;
+                imgPreview.style.display = 'inline-block';
+                imgPreview.classList.remove('sem-logo');
+                placeholderPreview.style.display = 'none';
+                btnRemover.classList.add('visivel');
+            } else {
+                imgPreview.src = '';
+                imgPreview.style.display = 'none';
+                imgPreview.classList.add('sem-logo');
+                placeholderPreview.style.display = 'inline-flex';
+                btnRemover.classList.remove('visivel');
+            }
+            atualizarLogosImpressao();
+        }
+
+        function atualizarLogosImpressao() {
+            const logoData = getLogoBase64();
+            // Relatório preenchido
+            const imgRel = document.getElementById('logoPrintImgRelatorio');
+            const placeholderRel = document.getElementById('logoPrintPlaceholderRelatorio');
+            // Formulário branco
+            const imgBranco = document.getElementById('logoPrintImgBranco');
+            const placeholderBranco = document.getElementById('logoPrintPlaceholderBranco');
+
+            if (logoData) {
+                imgRel.src = logoData;
+                imgRel.style.display = 'block';
+                placeholderRel.style.display = 'none';
+
+                imgBranco.src = logoData;
+                imgBranco.style.display = 'block';
+                placeholderBranco.style.display = 'none';
+            } else {
+                imgRel.src = '';
+                imgRel.style.display = 'none';
+                placeholderRel.style.display = 'block';
+
+                imgBranco.src = '';
+                imgBranco.style.display = 'none';
+                placeholderBranco.style.display = 'block';
+            }
+        }
+
+        function uploadLogo(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validar tipo
+            if (!file.type.startsWith('image/')) {
+                mostrarToast('⚠️ Por favor, selecione um arquivo de imagem (PNG, JPG, etc).', 'erro');
+                event.target.value = '';
+                return;
+            }
+
+            // Validar tamanho (máximo ~2MB para não pesar no localStorage)
+            if (file.size > 2 * 1024 * 1024) {
+                mostrarToast('⚠️ A imagem é muito grande. Use uma imagem de até 2MB.', 'erro');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64 = e.target.result;
+                // Redimensionar se for muito grande para evitar estouro do localStorage
+                const img = new Image();
+                img.onload = function() {
+                    let width = img.width;
+                    let height = img.height;
+                    const maxDim = 400; // dimensão máxima para logo (suficiente para impressão em 28mm)
+                    if (width > maxDim || height > maxDim) {
+                        const ratio = Math.min(maxDim / width, maxDim / height);
+                        width = Math.round(width * ratio);
+                        height = Math.round(height * ratio);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const redimensionado = canvas.toDataURL(file.type, 0.85);
+                        salvarLogoBase64(redimensionado);
+                    } else {
+                        salvarLogoBase64(base64);
+                    }
+                    atualizarPreviewLogo();
+                    mostrarToast('✅ Logo carregada com sucesso! Ela aparecerá nos relatórios impressos.');
+                };
+                img.src = base64;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function removerLogo() {
+            if (!confirm('Tem certeza que deseja remover a logo carregada?')) return;
+            removerLogoBase64();
+            atualizarPreviewLogo();
+            mostrarToast('🗑️ Logo removida. Os relatórios usarão o placeholder padrão.', 'erro');
+        }
+
+        // ==================== LOGIN ====================
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const usuario = document.getElementById('loginUsuario').value.trim();
+            const senha = document.getElementById('loginSenha').value.trim();
+            const erroEl = document.getElementById('loginErro');
+            if (usuario === LOGIN_USUARIO && senha === LOGIN_SENHA) {
+                erroEl.classList.remove('visivel');
+                document.getElementById('loginOverlay').classList.add('escondido');
+                document.getElementById('appContainer').classList.add('visivel');
+                document.getElementById('auditorInfo').textContent = '👤 Auditor: ' + usuario.charAt(0).toUpperCase() + usuario
+                    .slice(1);
+                inicializarApp();
+                mostrarToast('✅ Login realizado com sucesso!');
+            } else {
+                erroEl.classList.add('visivel');
+                document.getElementById('loginSenha').value = '';
+                document.getElementById('loginSenha').focus();
+            }
+        });
+
+        function logout() {
+            document.getElementById('loginOverlay').classList.remove('escondido');
+            document.getElementById('appContainer').classList.remove('visivel');
+            document.getElementById('loginForm').reset();
+            document.getElementById('loginErro').classList.remove('visivel');
+            document.getElementById('loginUsuario').focus();
+            document.body.classList.remove('imprimindo-relatorio', 'imprimindo-branco');
+        }
+
+        function inicializarApp() {
+            document.getElementById('dataAuditoria').value = new Date().toISOString().split('T')[0];
+            atualizarPreviewLogo();
+            atualizarLogosImpressao();
+            carregarHistorico();
+            atualizarPontuacao();
+            document.querySelectorAll('.carinha-radio').forEach(radio => {
+                radio.addEventListener('change', atualizarPontuacao);
+            });
+            document.getElementById('observacoes').addEventListener('input', atualizarPontuacao);
+        }
+
+        function verificarSetorOutro() {
+            const select = document.getElementById('setorAuditoria');
+            const inputOutro = document.getElementById('setorOutro');
+            if (select.value === 'outro') {
+                inputOutro.style.display = 'block';
+                inputOutro.focus();
+            } else {
+                inputOutro.style.display = 'none';
+                inputOutro.value = '';
+            }
+        }
+
+        function getSetor() {
+            const select = document.getElementById('setorAuditoria');
+            if (select.value === 'outro') return document.getElementById('setorOutro').value.trim() || 'Não especificado';
+            return select.value || 'Não especificado';
+        }
+
+        function toggleSecao(headerEl) {
+            headerEl.parentElement.classList.toggle('aberta');
+        }
+
+        function getNotas() {
+            const notas = [];
+            for (let i = 0; i < totalCriterios; i++) {
+                const radio = document.querySelector(`input[name="c${i}"]:checked`);
+                notas.push(radio ? parseInt(radio.value) : null);
+            }
+            return notas;
+        }
+
+        function getNotasPorS() {
+            const notas = getNotas();
+            const porS = [];
+            let idx = 0;
+            for (let s = 0; s < 5; s++) {
+                const qtde = criteriosPorS[s];
+                const slice = notas.slice(idx, idx + qtde);
+                const validas = slice.filter(n => n !== null);
+                const soma = validas.reduce((a, b) => a + b, 0);
+                porS.push({
+                    nome: nomesSCurtos[s],
+                    cor: coresS[s],
+                    soma,
+                    maximo: qtde * 2,
+                    validas: validas.length,
+                    total: qtde
+                });
+                idx += qtde;
+            }
+            return porS;
+        }
+
+        function atualizarPontuacao() {
+            const notas = getNotas();
+            const preenchidas = notas.filter(n => n !== null).length;
+            const soma = notas.filter(n => n !== null).reduce((a, b) => a + b, 0);
+            const percentualGeral = preenchidas === totalCriterios ? Math.round((soma / pontuacaoMaxima) * 100) : null;
+            const circular = document.getElementById('pontuacaoCircular');
+            const detalhe = document.getElementById('pontuacaoDetalhe');
+            circular.classList.remove('alta', 'media', 'baixa', 'nula');
+            if (percentualGeral !== null) {
+                circular.textContent = percentualGeral + '%';
+                circular.classList.add(percentualGeral >= 80 ? 'alta' : percentualGeral >= 50 ? 'media' : 'baixa');
+                detalhe.textContent = soma + ' / ' + pontuacaoMaxima + ' pontos · ' + preenchidas + '/' + totalCriterios +
+                    ' critérios';
+            } else if (preenchidas > 0) {
+                const perc = Math.round((soma / (preenchidas * 2)) * 100);
+                circular.textContent = perc + '%';
+                circular.classList.add('media');
+                detalhe.textContent = 'Parcial: ' + preenchidas + '/' + totalCriterios + ' critérios preenchidos';
+            } else {
+                circular.textContent = '--%';
+                circular.classList.add('nula');
+                detalhe.textContent = 'Preencha todos os critérios';
+            }
+            const porS = getNotasPorS();
+            let htmlResumo = '';
+            porS.forEach(s => {
+                const pct = s.validas > 0 ? Math.round((s.soma / (s.validas * 2)) * 100) : 0;
+                const icone = pct >= 80 ? '✅' : pct >= 50 ? '⚠️' : '❌';
+                htmlResumo +=
+                    `<div class="resumo-s"><span>${icone} ${s.nome}</span><span class="nota-s">${s.soma}/${s.maximo} (${pct}%)</span></div>`;
+            });
+            document.getElementById('resumoPorS').innerHTML = htmlResumo;
+        }
+
+        function calcularRanking() {
+            const auditorias = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            const rankingMap = {};
+
+            auditorias.forEach(a => {
+                const setor = a.setor;
+                if (!rankingMap[setor]) {
+                    rankingMap[setor] = { soma: 0, count: 0, totalPts: 0 };
+                }
+                rankingMap[setor].soma += a.pontuacao || 0;
+                rankingMap[setor].totalPts += pontuacaoMaxima;
+                rankingMap[setor].count += 1;
+            });
+
+            let rankingArray = Object.keys(rankingMap).map(setor => {
+                const data = rankingMap[setor];
+                const media = Math.round((data.soma / data.totalPts) * 100);
+                return { setor, media };
+            });
+
+            rankingArray.sort((a, b) => b.media - a.media);
+
+            const container = document.getElementById('rankingContainer');
+            if (rankingArray.length === 0) {
+                container.innerHTML =
+                '<p style="color: #a0aec0; font-size: 0.9rem;">Nenhum dado para ranking ainda.</p>';
+                return;
+            }
+
+            let html = '';
+            rankingArray.forEach((item, index) => {
+                const pos = index + 1;
+                let medalha = '';
+                if (pos === 1) medalha = '🥇';
+                else if (pos === 2) medalha = '🥈';
+                else if (pos === 3) medalha = '🥉';
+                else medalha = `#${pos}`;
+
+                html += `
+                    <div class="ranking-item">
+                        <span class="ranking-pos">${medalha}</span>
+                        <span class="ranking-setor">${item.setor}</span>
+                        <span class="ranking-nota">${item.media}%</span>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function salvarAuditoria() {
+            const setor = getSetor();
+            if (!setor || setor === 'Não especificado') {
+                mostrarToast('⚠️ Selecione ou digite o setor auditado.', 'erro');
+                return;
+            }
+            const notas = getNotas();
+            if (notas.filter(n => n !== null).length < totalCriterios) {
+                mostrarToast('⚠️ Preencha todos os ' + totalCriterios + ' critérios antes de salvar.', 'erro');
+                return;
+            }
+            const soma = notas.reduce((a, b) => a + b, 0);
+            const percentual = Math.round((soma / pontuacaoMaxima) * 100);
+            const auditoria = {
+                id: Date.now(),
+                data: document.getElementById('dataAuditoria').value,
+                setor: setor,
+                auditor: document.getElementById('nomeAuditor').value.trim() || 'Auditor da Qualidade',
+                notas: notas,
+                observacoes: document.getElementById('observacoes').value.trim(),
+                pontuacao: soma,
+                percentual: percentual
+            };
+            let auditorias = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            auditorias.push(auditoria);
+            auditorias.sort((a, b) => b.id - a.id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(auditorias));
+            carregarHistorico();
+            mostrarToast('✅ Auditoria salva com sucesso! Setor: ' + setor + ' · ' + percentual + '%');
+        }
+
+        function carregarHistorico() {
+            const auditorias = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            const container = document.getElementById('historicoLista');
+            if (auditorias.length === 0) {
+                container.innerHTML =
+                    '<p class="sem-historico" style="color: #a0aec0;">Nenhuma auditoria salva ainda.</p>';
+                calcularRanking();
+                return;
+            }
+            let html = '';
+            auditorias.forEach(a => {
+                const dataFormatada = a.data ? new Date(a.data + 'T00:00:00').toLocaleDateString(
+                'pt-BR') : 'Sem data';
+                const classePct = a.percentual >= 80 ? 'color:#38a169;' : a.percentual >= 50 ? 'color:#d69e2e;' :
+                    'color:#e53e3e;';
+                html += `
+                    <div class="historico-item" onclick="carregarAuditoria(${a.id})">
+                        <span class="hist-data">📅 ${dataFormatada}</span>
+                        <span class="hist-setor">🏢 ${a.setor}</span>
+                        <span class="hist-nota" style="${classePct}">${a.percentual}%</span>
+                        <button class="btn-excluir-hist" onclick="event.stopPropagation();excluirAuditoria(${a.id})">🗑️</button>
+                        <br><small style="color:#a0aec0;">👤 ${a.auditor} · ${a.pontuacao}/${pontuacaoMaxima} pts</small>
+                    </div>`;
+            });
+            container.innerHTML = html;
+            calcularRanking();
+        }
+
+        function carregarAuditoria(id) {
+            const auditorias = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            const a = auditorias.find(aud => aud.id === id);
+            if (!a) return;
+            document.getElementById('dataAuditoria').value = a.data || '';
+            const selectSetor = document.getElementById('setorAuditoria');
+            const inputOutro = document.getElementById('setorOutro');
+            const setoresPredefinidos = ['Produção', 'Expedição', 'Almoxarifado', 'Qualidade', 'Manutenção',
+                'Administrativo', 'Cozinha/Refeitório', 'Banheiros/Vestiários', 'Pátio Externo'
+            ];
+            if (setoresPredefinidos.includes(a.setor)) {
+                selectSetor.value = a.setor;
+                inputOutro.style.display = 'none';
+            } else {
+                selectSetor.value = 'outro';
+                inputOutro.style.display = 'block';
+                inputOutro.value = a.setor;
+            }
+            document.getElementById('nomeAuditor').value = a.auditor || 'Auditor da Qualidade';
+            document.getElementById('observacoes').value = a.observacoes || '';
+            for (let i = 0; i < totalCriterios; i++) {
+                const radio = document.getElementById(`c${i}_${a.notas[i]}`);
+                if (radio) radio.checked = true;
+            }
+            atualizarPontuacao();
+            mostrarToast('📂 Auditoria carregada: ' + a.setor + ' (' + a.percentual + '%)');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function excluirAuditoria(id) {
+            if (!confirm('Tem certeza que deseja excluir esta auditoria?')) return;
+            let auditorias = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            auditorias = auditorias.filter(a => a.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(auditorias));
+            carregarHistorico();
+            mostrarToast('🗑️ Auditoria excluída.', 'erro');
+        }
+
+        function novaAuditoria() {
+            if (!confirm('Iniciar uma nova auditoria? Os dados atuais serão limpos.')) return;
+            document.getElementById('dataAuditoria').value = new Date().toISOString().split('T')[0];
+            document.getElementById('setorAuditoria').value = '';
+            document.getElementById('setorOutro').value = '';
+            document.getElementById('setorOutro').style.display = 'none';
+            document.getElementById('nomeAuditor').value = 'Auditor da Qualidade';
+            document.getElementById('observacoes').value = '';
+            document.querySelectorAll('.carinha-radio').forEach(r => r.checked = false);
+            atualizarPontuacao();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            mostrarToast('📋 Nova auditoria iniciada.');
+        }
+
+        // IMPRIMIR RELATÓRIO PREENCHIDO
+        function imprimirRelatorio() {
+            const setor = getSetor();
+            const notas = getNotas();
+            if (notas.filter(n => n !== null).length < totalCriterios) {
+                mostrarToast('⚠️ Preencha todos os ' + totalCriterios + ' critérios antes de imprimir.', 'erro');
+                return;
+            }
+            // Atualizar logos antes de imprimir
+            atualizarLogosImpressao();
+
+            const soma = notas.reduce((a, b) => a + b, 0);
+            const percentual = Math.round((soma / pontuacaoMaxima) * 100);
+            const dataVal = document.getElementById('dataAuditoria').value;
+            const dataFormatada = dataVal ? new Date(dataVal + 'T00:00:00').toLocaleDateString('pt-BR') : '—';
+            const auditor = document.getElementById('nomeAuditor').value.trim() || 'Auditor da Qualidade';
+            const observacoes = document.getElementById('observacoes').value.trim() || 'Nenhuma observação registrada.';
+
+            document.getElementById('printData').textContent = dataFormatada;
+            document.getElementById('printSetor').textContent = setor;
+            document.getElementById('printAuditor').textContent = auditor;
+            document.getElementById('printPontuacao').textContent = percentual + '% (' + soma + '/' + pontuacaoMaxima +
+                ' pts)';
+            document.getElementById('printNotaTotal').textContent = soma + ' / ' + pontuacaoMaxima;
+            document.getElementById('printPercentual').textContent = percentual + '%';
+            document.getElementById('printObservacoes').textContent = observacoes;
+            document.getElementById('printDataRodape').textContent = new Date().toLocaleDateString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            let classificacao = percentual >= 90 ? '🏆 EXCELENTE' : percentual >= 80 ? '✅ BOM' : percentual >= 60 ?
+                '⚠️ REGULAR' : '❌ INSUFICIENTE';
+            document.getElementById('printClassificacao').textContent = classificacao;
+
+            const nomesCriterios = [
+                'Materiais/equipamentos desnecessários', 'Itens em quantidade adequada',
+                'Itens obsoletos descartados',
+                'Materiais identificados', 'Local definido para cada item', 'Layout facilita acesso',
+                'Ambiente limpo e conservado', 'Fontes de sujeira controladas',
+                'Equipamentos de limpeza em ordem',
+                'Procedimentos visuais de padronização', 'Padrões sendo seguidos', 'Ambiente saudável e seguro',
+                'Colaboradores seguem padrões', 'Melhorias de auditorias anteriores',
+                'Autodisciplina e melhoria contínua'
+            ];
+            let tbodyHTML = '';
+            let idx = 0;
+            for (let s = 0; s < 5; s++) {
+                for (let c = 0; c < criteriosPorS[s]; c++) {
+                    const nota = notas[idx];
+                    const carinha = nota === 2 ? '😊' : nota === 1 ? '😐' : '😞';
+                    const texto = nota === 2 ? 'Conforme' : nota === 1 ? 'Parcial' : 'Não conforme';
+                    const corLinha = nota === 2 ? '#c6f6d5' : nota === 1 ? '#fefcbf' : '#fed7d7';
+                    tbodyHTML +=
+                        `<tr style="background:${corLinha};"><td><strong>${nomesSCurtos[s]}</strong></td><td>${nomesCriterios[idx]}</td><td><span class="carinha-print">${carinha}</span> ${texto}</td></tr>`;
+                    idx++;
+                }
+            }
+            document.getElementById('printTabelaBody').innerHTML = tbodyHTML;
+
+            const porS = getNotasPorS();
+            let barrasHTML = '';
+            porS.forEach(s => {
+                const pct = s.validas > 0 ? Math.round((s.soma / (s.validas * 2)) * 100) : 0;
+                barrasHTML += `
+                    <div class="barra-s">
+                        <span style="width:45mm;text-align:right;">${s.nome}</span>
+                        <div class="barra-bg"><div class="barra-preenchida" style="width:${pct}%;background:${s.cor};"></div></div>
+                        <span>${s.soma}/${s.maximo} (${pct}%)</span>
+                    </div>`;
+            });
+            document.getElementById('printBarras').innerHTML = barrasHTML;
+
+            document.body.classList.add('imprimindo-relatorio');
+            document.body.classList.remove('imprimindo-branco');
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => document.body.classList.remove('imprimindo-relatorio'), 500);
+            }, 200);
+        }
+
+        // IMPRIMIR FORMULÁRIO EM BRANCO
+        function imprimirFormularioBranco() {
+            // Atualizar logos antes de imprimir
+            atualizarLogosImpressao();
+            document.body.classList.add('imprimindo-branco');
+            document.body.classList.remove('imprimindo-relatorio');
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => document.body.classList.remove('imprimindo-branco'), 500);
+            }, 200);
+        }
+
+        function mostrarToast(mensagem, tipo = '') {
+            const toast = document.getElementById('toast');
+            toast.textContent = mensagem;
+            toast.className = 'toast visivel';
+            if (tipo === 'erro') toast.classList.add('erro');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => toast.classList.remove('visivel'), 3000);
+        }
+
+        document.getElementById('loginUsuario').focus();
+        console.log('✅ Sistema pronto. Login: qualidade | Senha: 2036');
+        console.log('🖼️ Para alterar a logo, clique no botão "🖼️ Logo" no cabeçalho após fazer login.');
+    </script>
+</body>
+</html>
