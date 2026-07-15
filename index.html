@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Auditoria 5S - Sistema da Qualidade</title>
+
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-analytics-compat.js"></script>
+
     <style>
         :root {
             --azul-escuro: #1a365d;
@@ -39,7 +45,6 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* ==================== TELA DE LOGIN ==================== */
         .login-overlay {
             position: fixed;
             inset: 0;
@@ -66,14 +71,8 @@
             animation: loginEntrada 0.5s ease;
         }
         @keyframes loginEntrada {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         .login-card h1 {
             font-size: 1.6rem;
@@ -141,22 +140,12 @@
             animation: shake 0.4s ease;
         }
         @keyframes shake {
-            0%,
-            100% {
-                transform: translateX(0);
-            }
-            25% {
-                transform: translateX(-6px);
-            }
-            50% {
-                transform: translateX(6px);
-            }
-            75% {
-                transform: translateX(-4px);
-            }
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
         }
 
-        /* ==================== APP PRINCIPAL ==================== */
         .app-container {
             display: none;
             flex-direction: column;
@@ -166,7 +155,6 @@
             display: flex;
         }
 
-        /* Header */
         .app-header {
             background: #fff;
             border-bottom: 1px solid var(--borda);
@@ -210,7 +198,6 @@
             font-weight: 500;
         }
 
-        /* Preview da logo no header */
         .logo-preview-header {
             width: 36px;
             height: 36px;
@@ -332,7 +319,6 @@
             border-color: #feb2b2;
         }
 
-        /* Toast */
         .toast {
             position: fixed;
             top: 24px;
@@ -358,7 +344,6 @@
             border-left-color: var(--vermelho);
         }
 
-        /* Conteúdo */
         .main-content {
             flex: 1;
             padding: 28px 32px;
@@ -376,7 +361,6 @@
             }
         }
 
-        /* Card */
         .card {
             background: var(--cinza-card);
             border-radius: var(--raio);
@@ -394,7 +378,6 @@
             font-weight: 700;
         }
 
-        /* Formulário */
         .form-superior {
             display: flex;
             gap: 16px;
@@ -433,7 +416,6 @@
             background: #fff;
         }
 
-        /* Seção 5S */
         .s-section {
             margin-bottom: 20px;
             border: 1px solid var(--borda);
@@ -488,21 +470,11 @@
             opacity: 0.8;
         }
 
-        .s-seiri .s-header {
-            background: #e53e3e;
-        }
-        .s-seiton .s-header {
-            background: #dd6b20;
-        }
-        .s-seiso .s-header {
-            background: #3182ce;
-        }
-        .s-seiketsu .s-header {
-            background: #38a169;
-        }
-        .s-shitsuke .s-header {
-            background: #6b46c1;
-        }
+        .s-seiri .s-header { background: #e53e3e; }
+        .s-seiton .s-header { background: #dd6b20; }
+        .s-seiso .s-header { background: #3182ce; }
+        .s-seiketsu .s-header { background: #38a169; }
+        .s-shitsuke .s-header { background: #6b46c1; }
 
         .criterio-row {
             display: flex;
@@ -563,7 +535,6 @@
             box-shadow: 0 2px 8px rgba(49, 130, 206, 0.2);
         }
 
-        /* Sidebar */
         .sidebar .card {
             position: sticky;
             top: 20px;
@@ -585,18 +556,10 @@
             color: #fff;
             transition: background 0.5s ease;
         }
-        .pontuacao-circular.alta {
-            background: #38a169;
-        }
-        .pontuacao-circular.media {
-            background: #d69e2e;
-        }
-        .pontuacao-circular.baixa {
-            background: #e53e3e;
-        }
-        .pontuacao-circular.nula {
-            background: #a0aec0;
-        }
+        .pontuacao-circular.alta { background: #38a169; }
+        .pontuacao-circular.media { background: #d69e2e; }
+        .pontuacao-circular.baixa { background: #e53e3e; }
+        .pontuacao-circular.nula { background: #a0aec0; }
         .resumo-label {
             font-size: 0.8rem;
             color: var(--texto-claro);
@@ -648,7 +611,6 @@
             transition: var(--transicao);
         }
 
-        /* Ranking */
         .ranking-lista {
             margin-top: 10px;
         }
@@ -677,7 +639,6 @@
             font-size: 0.8rem;
         }
 
-        /* ==================== RELATÓRIO DE IMPRESSÃO ==================== */
         .relatorio-impressao,
         .formulario-branco-impressao {
             display: none;
@@ -692,27 +653,17 @@
                 print-color-adjust: exact !important;
                 color-adjust: exact !important;
             }
-            .login-overlay,
-            .app-header,
-            .sidebar,
-            .btn,
-            .toast,
-            .form-superior,
-            .s-header .seta,
-            .main-content,
-            .app-container {
+            .login-overlay, .app-header, .sidebar, .btn, .toast, .form-superior,
+            .s-header .seta, .main-content, .app-container {
                 display: none !important;
             }
-
             .imprimindo-relatorio .relatorio-impressao {
                 display: block !important;
             }
             .imprimindo-branco .formulario-branco-impressao {
                 display: block !important;
             }
-
-            .relatorio-impressao,
-            .formulario-branco-impressao {
+            .relatorio-impressao, .formulario-branco-impressao {
                 width: 100%;
                 max-width: 190mm;
                 margin: 0 auto;
@@ -727,7 +678,6 @@
             .formulario-branco-impressao {
                 font-size: 8pt !important;
             }
-
             .cabecalho-print {
                 text-align: center;
                 border-bottom: 3px solid #1a365d;
@@ -773,7 +723,6 @@
                 color: #555;
                 letter-spacing: 0.5pt;
             }
-
             .info-print {
                 display: flex;
                 justify-content: space-between;
@@ -798,7 +747,6 @@
                 color: #666;
                 margin-bottom: 0.5mm;
             }
-
             table {
                 width: 100%;
                 border-collapse: collapse;
@@ -828,7 +776,6 @@
             .carinha-print {
                 font-size: 14pt;
             }
-
             .resumo-print {
                 display: flex;
                 gap: 3mm;
@@ -852,7 +799,6 @@
                 letter-spacing: 0.5pt;
                 color: #777;
             }
-
             .barra-s {
                 margin-bottom: 1.5mm;
                 display: flex;
@@ -872,7 +818,6 @@
                 height: 100%;
                 border-radius: 2mm;
             }
-
             .observacoes-print {
                 border: 1px solid #e0e0e0;
                 padding: 2mm 3mm;
@@ -887,7 +832,6 @@
                 letter-spacing: 0.5pt;
                 color: #555;
             }
-
             .assinaturas-print {
                 display: flex;
                 gap: 6mm;
@@ -901,7 +845,6 @@
                 font-size: 7pt;
                 color: #555;
             }
-
             .rodape-print {
                 text-align: center;
                 font-size: 6.5pt;
@@ -910,7 +853,6 @@
                 border-top: 1px solid #e0e0e0;
                 padding-top: 2mm;
             }
-
             @page {
                 size: A4;
                 margin: 4mm !important;
@@ -918,26 +860,27 @@
         }
 
         @media (max-width: 768px) {
-            .app-header {
-                padding: 12px 16px;
-            }
-            .btn {
-                padding: 8px 14px;
-                font-size: 0.8rem;
-            }
-            .main-content {
-                padding: 12px;
-                gap: 16px;
-            }
-            .card {
-                padding: 16px;
-            }
-            .carinha-label {
-                font-size: 1.6rem;
-            }
-            .form-superior {
-                flex-direction: column;
-            }
+            .app-header { padding: 12px 16px; }
+            .btn { padding: 8px 14px; font-size: 0.8rem; }
+            .main-content { padding: 12px; gap: 16px; }
+            .card { padding: 16px; }
+            .carinha-label { font-size: 1.6rem; }
+            .form-superior { flex-direction: column; }
+        }
+
+        .conexao-status {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .conexao-online {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .conexao-offline {
+            background: #fed7d7;
+            color: #991b1b;
         }
     </style>
 </head>
@@ -961,6 +904,9 @@
                 <button type="submit" class="btn-login">🔐 Entrar no Sistema</button>
                 <p class="login-erro" id="loginErro">⚠️ Usuário ou senha incorretos!</p>
             </form>
+            <div style="margin-top: 12px; font-size: 0.75rem; color: #a0aec0;">
+                <span id="statusConexaoLogin" class="conexao-status">⏳ Verificando conexão...</span>
+            </div>
         </div>
     </div>
 
@@ -977,14 +923,14 @@
             <div class="header-acoes">
                 <span class="auditor-info" id="auditorInfo">👤 Auditor: Qualidade</span>
 
-                <!-- Preview da logo no header -->
                 <img class="logo-preview-header sem-logo" id="logoPreviewHeader" src="" alt="Logo" title="Clique para alterar a logo" onclick="document.getElementById('inputLogoUpload').click()" style="display:none;">
                 <span class="logo-preview-header sem-logo" id="logoPlaceholderHeader" title="Nenhuma logo carregada">LOGO</span>
 
-                <!-- Botão de upload da logo -->
                 <button class="btn-logo-upload" onclick="document.getElementById('inputLogoUpload').click()" title="Carregar a logo da empresa">🖼️ Logo</button>
                 <button class="btn-logo-remover" id="btnLogoRemover" onclick="removerLogo()" title="Remover logo carregada">✕</button>
                 <input type="file" id="inputLogoUpload" accept="image/*" style="display:none;" onchange="uploadLogo(event)">
+
+                <span id="statusConexaoApp" class="conexao-status conexao-online" style="margin-right: 8px;">🟢 Online</span>
 
                 <button class="btn btn-novo" onclick="novaAuditoria()">📋 Nova</button>
                 <button class="btn btn-salvar" onclick="salvarAuditoria()">💾 Salvar</button>
@@ -1025,7 +971,6 @@
                         </div>
                     </div>
 
-                    <!-- Critérios 5S -->
                     <div id="criteriosContainer">
                         <div class="s-section s-seiri aberta" data-s="seiri">
                             <div class="s-header" onclick="toggleSecao(this)"><span class="s-numero">1</span><span class="s-icon">🗑️</span> SEIRI — Senso de Utilização <span class="seta">▼</span></div>
@@ -1087,13 +1032,13 @@
                 <div class="card">
                     <h3>🏆 Ranking dos Setores</h3>
                     <div class="ranking-lista" id="rankingContainer">
-                        <p style="color: #a0aec0; font-size: 0.9rem;">Nenhum dado para ranking ainda.</p>
+                        <p style="color: #a0aec0; font-size: 0.9rem;">Carregando ranking...</p>
                     </div>
                 </div>
                 <div class="card">
                     <h3>📁 Histórico de Auditorias</h3>
                     <div class="historico-lista" id="historicoLista">
-                        <p class="sem-historico" style="color: #a0aec0;">Nenhuma auditoria salva ainda.</p>
+                        <p class="sem-historico" style="color: #a0aec0;">Carregando histórico...</p>
                     </div>
                 </div>
             </div>
@@ -1179,21 +1124,11 @@
             <p>_______________________________________________________</p>
         </div>
         <div style="display:flex;gap:3mm;margin-top:4mm;">
-            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;">
-                <strong>SEIRI ( /6)</strong><br>______ pts
-            </div>
-            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;">
-                <strong>SEITON ( /6)</strong><br>______ pts
-            </div>
-            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;">
-                <strong>SEISO ( /6)</strong><br>______ pts
-            </div>
-            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;">
-                <strong>SEIKETSU ( /6)</strong><br>______ pts
-            </div>
-            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;">
-                <strong>SHITSUKE ( /6)</strong><br>______ pts
-            </div>
+            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;"><strong>SEIRI ( /6)</strong><br>______ pts</div>
+            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;"><strong>SEITON ( /6)</strong><br>______ pts</div>
+            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;"><strong>SEISO ( /6)</strong><br>______ pts</div>
+            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;"><strong>SEIKETSU ( /6)</strong><br>______ pts</div>
+            <div style="flex:1;border:1px solid #e0e0e0;border-radius:2mm;padding:2mm;text-align:center;font-size:7pt;"><strong>SHITSUKE ( /6)</strong><br>______ pts</div>
         </div>
         <div class="assinaturas-print">
             <div class="assinatura-linha">Auditor Responsável</div>
@@ -1206,28 +1141,70 @@
     <div class="toast" id="toast"></div>
 
     <script>
+        // ==================== CONFIGURAÇÃO FIREBASE ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyD5TH0j2hGIn0SRP0jVEfzYjHu3GeFJ9U4",
+            authDomain: "sdonarita-3dab2.firebaseapp.com",
+            projectId: "sdonarita-3dab2",
+            storageBucket: "sdonarita-3dab2.firebasestorage.app",
+            messagingSenderId: "178132958677",
+            appId: "1:178132958677:web:bbc7862e888d8872ead15c",
+            measurementId: "G-WZWF7F33DC"
+        };
+
+        // Inicializa Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        // Analytics opcional (pode falhar em alguns bloqueadores, mas não quebra o app)
+        let analytics = null;
+        try {
+            analytics = firebase.analytics();
+        } catch (e) {
+            console.warn('Firebase Analytics não disponível:', e.message);
+        }
+
+        // ==================== CONSTANTES ====================
         const LOGIN_USUARIO = 'qualidade';
         const LOGIN_SENHA = '2036';
-        const STORAGE_KEY = 'auditorias5s_sistema';
         const LOGO_STORAGE_KEY = 'auditorias5s_logo';
-        const nomesS = ['SEIRI (Utilização)', 'SEITON (Organização)', 'SEISO (Limpeza)', 'SEIKETSU (Padronização)',
-            'SHITSUKE (Disciplina)'
-        ];
+        const COLECAO_AUDITORIAS = 'auditorias';
+        const nomesS = ['SEIRI (Utilização)', 'SEITON (Organização)', 'SEISO (Limpeza)', 'SEIKETSU (Padronização)', 'SHITSUKE (Disciplina)'];
         const nomesSCurtos = ['SEIRI', 'SEITON', 'SEISO', 'SEIKETSU', 'SHITSUKE'];
         const coresS = ['#e53e3e', '#dd6b20', '#3182ce', '#38a169', '#6b46c1'];
         const criteriosPorS = [3, 3, 3, 3, 3];
         const totalCriterios = 15;
         const pontuacaoMaxima = 30;
 
+        // Cache local das auditorias para evitar múltiplas leituras
+        let cacheAuditorias = [];
+
+        // ==================== VERIFICA CONEXÃO ====================
+        function atualizarStatusConexao() {
+            const online = navigator.onLine;
+            const statusLogin = document.getElementById('statusConexaoLogin');
+            const statusApp = document.getElementById('statusConexaoApp');
+
+            if (statusLogin) {
+                statusLogin.textContent = online ? '🟢 Firebase conectado' : '🔴 Sem conexão';
+                statusLogin.className = 'conexao-status ' + (online ? 'conexao-online' : 'conexao-offline');
+            }
+            if (statusApp) {
+                statusApp.textContent = online ? '🟢 Online' : '🔴 Offline';
+                statusApp.className = 'conexao-status ' + (online ? 'conexao-online' : 'conexao-offline');
+            }
+        }
+
+        window.addEventListener('online', atualizarStatusConexao);
+        window.addEventListener('offline', atualizarStatusConexao);
+        atualizarStatusConexao();
+
         // ==================== FUNÇÕES DE LOGO ====================
         function getLogoBase64() {
             return localStorage.getItem(LOGO_STORAGE_KEY) || null;
         }
-
         function salvarLogoBase64(base64) {
             localStorage.setItem(LOGO_STORAGE_KEY, base64);
         }
-
         function removerLogoBase64() {
             localStorage.removeItem(LOGO_STORAGE_KEY);
         }
@@ -1256,10 +1233,8 @@
 
         function atualizarLogosImpressao() {
             const logoData = getLogoBase64();
-            // Relatório preenchido
             const imgRel = document.getElementById('logoPrintImgRelatorio');
             const placeholderRel = document.getElementById('logoPrintPlaceholderRelatorio');
-            // Formulário branco
             const imgBranco = document.getElementById('logoPrintImgBranco');
             const placeholderBranco = document.getElementById('logoPrintPlaceholderBranco');
 
@@ -1267,7 +1242,6 @@
                 imgRel.src = logoData;
                 imgRel.style.display = 'block';
                 placeholderRel.style.display = 'none';
-
                 imgBranco.src = logoData;
                 imgBranco.style.display = 'block';
                 placeholderBranco.style.display = 'none';
@@ -1275,7 +1249,6 @@
                 imgRel.src = '';
                 imgRel.style.display = 'none';
                 placeholderRel.style.display = 'block';
-
                 imgBranco.src = '';
                 imgBranco.style.display = 'none';
                 placeholderBranco.style.display = 'block';
@@ -1285,30 +1258,24 @@
         function uploadLogo(event) {
             const file = event.target.files[0];
             if (!file) return;
-
-            // Validar tipo
             if (!file.type.startsWith('image/')) {
                 mostrarToast('⚠️ Por favor, selecione um arquivo de imagem (PNG, JPG, etc).', 'erro');
                 event.target.value = '';
                 return;
             }
-
-            // Validar tamanho (máximo ~2MB para não pesar no localStorage)
             if (file.size > 2 * 1024 * 1024) {
                 mostrarToast('⚠️ A imagem é muito grande. Use uma imagem de até 2MB.', 'erro');
                 event.target.value = '';
                 return;
             }
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 const base64 = e.target.result;
-                // Redimensionar se for muito grande para evitar estouro do localStorage
                 const img = new Image();
                 img.onload = function() {
                     let width = img.width;
                     let height = img.height;
-                    const maxDim = 400; // dimensão máxima para logo (suficiente para impressão em 28mm)
+                    const maxDim = 400;
                     if (width > maxDim || height > maxDim) {
                         const ratio = Math.min(maxDim / width, maxDim / height);
                         width = Math.round(width * ratio);
@@ -1349,8 +1316,7 @@
                 erroEl.classList.remove('visivel');
                 document.getElementById('loginOverlay').classList.add('escondido');
                 document.getElementById('appContainer').classList.add('visivel');
-                document.getElementById('auditorInfo').textContent = '👤 Auditor: ' + usuario.charAt(0).toUpperCase() + usuario
-                    .slice(1);
+                document.getElementById('auditorInfo').textContent = '👤 Auditor: ' + usuario.charAt(0).toUpperCase() + usuario.slice(1);
                 inicializarApp();
                 mostrarToast('✅ Login realizado com sucesso!');
             } else {
@@ -1373,7 +1339,7 @@
             document.getElementById('dataAuditoria').value = new Date().toISOString().split('T')[0];
             atualizarPreviewLogo();
             atualizarLogosImpressao();
-            carregarHistorico();
+            carregarHistoricoFirestore();
             atualizarPontuacao();
             document.querySelectorAll('.carinha-radio').forEach(radio => {
                 radio.addEventListener('change', atualizarPontuacao);
@@ -1445,8 +1411,7 @@
             if (percentualGeral !== null) {
                 circular.textContent = percentualGeral + '%';
                 circular.classList.add(percentualGeral >= 80 ? 'alta' : percentualGeral >= 50 ? 'media' : 'baixa');
-                detalhe.textContent = soma + ' / ' + pontuacaoMaxima + ' pontos · ' + preenchidas + '/' + totalCriterios +
-                    ' critérios';
+                detalhe.textContent = soma + ' / ' + pontuacaoMaxima + ' pontos · ' + preenchidas + '/' + totalCriterios + ' critérios';
             } else if (preenchidas > 0) {
                 const perc = Math.round((soma / (preenchidas * 2)) * 100);
                 circular.textContent = perc + '%';
@@ -1468,10 +1433,8 @@
             document.getElementById('resumoPorS').innerHTML = htmlResumo;
         }
 
-        function calcularRanking() {
-            const auditorias = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        function calcularRanking(auditorias) {
             const rankingMap = {};
-
             auditorias.forEach(a => {
                 const setor = a.setor;
                 if (!rankingMap[setor]) {
@@ -1492,8 +1455,7 @@
 
             const container = document.getElementById('rankingContainer');
             if (rankingArray.length === 0) {
-                container.innerHTML =
-                '<p style="color: #a0aec0; font-size: 0.9rem;">Nenhum dado para ranking ainda.</p>';
+                container.innerHTML = '<p style="color: #a0aec0; font-size: 0.9rem;">Nenhum dado para ranking ainda.</p>';
                 return;
             }
 
@@ -1505,7 +1467,6 @@
                 else if (pos === 2) medalha = '🥈';
                 else if (pos === 3) medalha = '🥉';
                 else medalha = `#${pos}`;
-
                 html += `
                     <div class="ranking-item">
                         <span class="ranking-pos">${medalha}</span>
@@ -1517,7 +1478,8 @@
             container.innerHTML = html;
         }
 
-        function salvarAuditoria() {
+        // ==================== FIRESTORE: SALVAR, CARREGAR, EXCLUIR ====================
+        async function salvarAuditoria() {
             const setor = getSetor();
             if (!setor || setor === 'Não especificado') {
                 mostrarToast('⚠️ Selecione ou digite o setor auditado.', 'erro');
@@ -1538,48 +1500,80 @@
                 notas: notas,
                 observacoes: document.getElementById('observacoes').value.trim(),
                 pontuacao: soma,
-                percentual: percentual
+                percentual: percentual,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
             };
-            let auditorias = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            auditorias.push(auditoria);
-            auditorias.sort((a, b) => b.id - a.id);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(auditorias));
-            carregarHistorico();
-            mostrarToast('✅ Auditoria salva com sucesso! Setor: ' + setor + ' · ' + percentual + '%');
+
+            try {
+                // Salva no Firestore usando o ID como nome do documento
+                await db.collection(COLECAO_AUDITORIAS).doc(auditoria.id.toString()).set(auditoria);
+                mostrarToast('✅ Auditoria salva no Firebase! Setor: ' + setor + ' · ' + percentual + '%');
+                // Recarrega histórico e ranking
+                await carregarHistoricoFirestore();
+            } catch (error) {
+                console.error('Erro ao salvar no Firebase:', error);
+                mostrarToast('❌ Erro ao salvar no Firebase: ' + error.message, 'erro');
+            }
         }
 
-        function carregarHistorico() {
-            const auditorias = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        async function carregarHistoricoFirestore() {
             const container = document.getElementById('historicoLista');
-            if (auditorias.length === 0) {
-                container.innerHTML =
-                    '<p class="sem-historico" style="color: #a0aec0;">Nenhuma auditoria salva ainda.</p>';
-                calcularRanking();
-                return;
+            container.innerHTML = '<p style="color: #a0aec0;">Carregando histórico...</p>';
+
+            try {
+                const snapshot = await db.collection(COLECAO_AUDITORIAS)
+                    .orderBy('id', 'desc')
+                    .get();
+
+                cacheAuditorias = [];
+                snapshot.forEach(doc => {
+                    cacheAuditorias.push(doc.data());
+                });
+
+                if (cacheAuditorias.length === 0) {
+                    container.innerHTML = '<p class="sem-historico" style="color: #a0aec0;">Nenhuma auditoria salva ainda.</p>';
+                } else {
+                    let html = '';
+                    cacheAuditorias.forEach(a => {
+                        const dataFormatada = a.data ? new Date(a.data + 'T00:00:00').toLocaleDateString('pt-BR') : 'Sem data';
+                        const classePct = a.percentual >= 80 ? 'color:#38a169;' : a.percentual >= 50 ? 'color:#d69e2e;' : 'color:#e53e3e;';
+                        html += `
+                            <div class="historico-item" onclick="carregarAuditoria(${a.id})">
+                                <span class="hist-data">📅 ${dataFormatada}</span>
+                                <span class="hist-setor">🏢 ${a.setor}</span>
+                                <span class="hist-nota" style="${classePct}">${a.percentual}%</span>
+                                <button class="btn-excluir-hist" onclick="event.stopPropagation();excluirAuditoria(${a.id})">🗑️</button>
+                                <br><small style="color:#a0aec0;">👤 ${a.auditor} · ${a.pontuacao}/${pontuacaoMaxima} pts</small>
+                            </div>`;
+                    });
+                    container.innerHTML = html;
+                }
+                calcularRanking(cacheAuditorias);
+            } catch (error) {
+                console.error('Erro ao carregar histórico:', error);
+                container.innerHTML = '<p style="color: #e53e3e;">Erro ao carregar histórico. Verifique sua conexão.</p>';
+                mostrarToast('❌ Erro ao carregar dados do Firebase.', 'erro');
             }
-            let html = '';
-            auditorias.forEach(a => {
-                const dataFormatada = a.data ? new Date(a.data + 'T00:00:00').toLocaleDateString(
-                'pt-BR') : 'Sem data';
-                const classePct = a.percentual >= 80 ? 'color:#38a169;' : a.percentual >= 50 ? 'color:#d69e2e;' :
-                    'color:#e53e3e;';
-                html += `
-                    <div class="historico-item" onclick="carregarAuditoria(${a.id})">
-                        <span class="hist-data">📅 ${dataFormatada}</span>
-                        <span class="hist-setor">🏢 ${a.setor}</span>
-                        <span class="hist-nota" style="${classePct}">${a.percentual}%</span>
-                        <button class="btn-excluir-hist" onclick="event.stopPropagation();excluirAuditoria(${a.id})">🗑️</button>
-                        <br><small style="color:#a0aec0;">👤 ${a.auditor} · ${a.pontuacao}/${pontuacaoMaxima} pts</small>
-                    </div>`;
-            });
-            container.innerHTML = html;
-            calcularRanking();
+        }
+
+        async function excluirAuditoria(id) {
+            if (!confirm('Tem certeza que deseja excluir esta auditoria?')) return;
+            try {
+                await db.collection(COLECAO_AUDITORIAS).doc(id.toString()).delete();
+                mostrarToast('🗑️ Auditoria excluída do Firebase.', 'erro');
+                await carregarHistoricoFirestore();
+            } catch (error) {
+                console.error('Erro ao excluir:', error);
+                mostrarToast('❌ Erro ao excluir auditoria.', 'erro');
+            }
         }
 
         function carregarAuditoria(id) {
-            const auditorias = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            const a = auditorias.find(aud => aud.id === id);
-            if (!a) return;
+            const a = cacheAuditorias.find(aud => aud.id === id);
+            if (!a) {
+                mostrarToast('⚠️ Auditoria não encontrada no cache.', 'erro');
+                return;
+            }
             document.getElementById('dataAuditoria').value = a.data || '';
             const selectSetor = document.getElementById('setorAuditoria');
             const inputOutro = document.getElementById('setorOutro');
@@ -1605,15 +1599,6 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function excluirAuditoria(id) {
-            if (!confirm('Tem certeza que deseja excluir esta auditoria?')) return;
-            let auditorias = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            auditorias = auditorias.filter(a => a.id !== id);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(auditorias));
-            carregarHistorico();
-            mostrarToast('🗑️ Auditoria excluída.', 'erro');
-        }
-
         function novaAuditoria() {
             if (!confirm('Iniciar uma nova auditoria? Os dados atuais serão limpos.')) return;
             document.getElementById('dataAuditoria').value = new Date().toISOString().split('T')[0];
@@ -1636,9 +1621,7 @@
                 mostrarToast('⚠️ Preencha todos os ' + totalCriterios + ' critérios antes de imprimir.', 'erro');
                 return;
             }
-            // Atualizar logos antes de imprimir
             atualizarLogosImpressao();
-
             const soma = notas.reduce((a, b) => a + b, 0);
             const percentual = Math.round((soma / pontuacaoMaxima) * 100);
             const dataVal = document.getElementById('dataAuditoria').value;
@@ -1649,32 +1632,23 @@
             document.getElementById('printData').textContent = dataFormatada;
             document.getElementById('printSetor').textContent = setor;
             document.getElementById('printAuditor').textContent = auditor;
-            document.getElementById('printPontuacao').textContent = percentual + '% (' + soma + '/' + pontuacaoMaxima +
-                ' pts)';
+            document.getElementById('printPontuacao').textContent = percentual + '% (' + soma + '/' + pontuacaoMaxima + ' pts)';
             document.getElementById('printNotaTotal').textContent = soma + ' / ' + pontuacaoMaxima;
             document.getElementById('printPercentual').textContent = percentual + '%';
             document.getElementById('printObservacoes').textContent = observacoes;
             document.getElementById('printDataRodape').textContent = new Date().toLocaleDateString('pt-BR', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
+                day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
             });
 
-            let classificacao = percentual >= 90 ? '🏆 EXCELENTE' : percentual >= 80 ? '✅ BOM' : percentual >= 60 ?
-                '⚠️ REGULAR' : '❌ INSUFICIENTE';
+            let classificacao = percentual >= 90 ? '🏆 EXCELENTE' : percentual >= 80 ? '✅ BOM' : percentual >= 60 ? '⚠️ REGULAR' : '❌ INSUFICIENTE';
             document.getElementById('printClassificacao').textContent = classificacao;
 
             const nomesCriterios = [
-                'Materiais/equipamentos desnecessários', 'Itens em quantidade adequada',
-                'Itens obsoletos descartados',
+                'Materiais/equipamentos desnecessários', 'Itens em quantidade adequada', 'Itens obsoletos descartados',
                 'Materiais identificados', 'Local definido para cada item', 'Layout facilita acesso',
-                'Ambiente limpo e conservado', 'Fontes de sujeira controladas',
-                'Equipamentos de limpeza em ordem',
+                'Ambiente limpo e conservado', 'Fontes de sujeira controladas', 'Equipamentos de limpeza em ordem',
                 'Procedimentos visuais de padronização', 'Padrões sendo seguidos', 'Ambiente saudável e seguro',
-                'Colaboradores seguem padrões', 'Melhorias de auditorias anteriores',
-                'Autodisciplina e melhoria contínua'
+                'Colaboradores seguem padrões', 'Melhorias de auditorias anteriores', 'Autodisciplina e melhoria contínua'
             ];
             let tbodyHTML = '';
             let idx = 0;
@@ -1712,9 +1686,7 @@
             }, 200);
         }
 
-        // IMPRIMIR FORMULÁRIO EM BRANCO
         function imprimirFormularioBranco() {
-            // Atualizar logos antes de imprimir
             atualizarLogosImpressao();
             document.body.classList.add('imprimindo-branco');
             document.body.classList.remove('imprimindo-relatorio');
@@ -1735,7 +1707,7 @@
 
         document.getElementById('loginUsuario').focus();
         console.log('✅ Sistema pronto. Login: qualidade | Senha: 2036');
-        console.log('🖼️ Para alterar a logo, clique no botão "🖼️ Logo" no cabeçalho após fazer login.');
+        console.log('🔥 Conectado ao Firebase Firestore — Coleção: ' + COLECAO_AUDITORIAS);
     </script>
 </body>
 </html>
